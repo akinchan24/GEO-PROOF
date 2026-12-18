@@ -1,0 +1,6 @@
+{
+  "name": "GeoProof",
+  "description": "AI-assisted geometry proof candidate generator with automated diagram generation and pending independent verification.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
