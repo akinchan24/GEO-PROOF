@@ -11,6 +11,8 @@ import { parseGeometrySolution, parseVerificationResult } from '../../shared/geo
 
 const SOLVE_REQUEST_TIMEOUT_MS = 15 * 60 * 1000;
 const VERIFY_REQUEST_TIMEOUT_MS = 30_000;
+const API_BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+const apiUrl = (path: string) => `${API_BASE_URL}${path}`;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -143,7 +145,7 @@ export default function App() {
     schedulePipelineStage(2200, '3/3: Pending independent verification...');
 
     try {
-      const res = await fetch('/api/solve-geometry', {
+      const res = await fetch(apiUrl('/api/solve-geometry'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -209,7 +211,7 @@ export default function App() {
     });
 
     try {
-      const response = await fetch('/api/verify-proof', {
+      const response = await fetch(apiUrl('/api/verify-proof'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(solution),

@@ -34,6 +34,12 @@ shared/
 
 Open [http://localhost:5173](http://localhost:5173). The frontend proxies `/api` requests to the backend at `http://127.0.0.1:3001` by default. Set `PORT` in `.env` to change the backend port; set `BACKEND_URL` if the backend runs at a different address. The backend health check is at `http://127.0.0.1:3001/api/health`.
 
+## Deployment
+
+Set `VITE_API_URL` in the Vercel project to the backend origin, without a trailing slash (for example, `https://geoproof-backend.onrender.com`). This is a build-time frontend variable. The solve and proof-verification requests use it as their API base URL; if it is unset, local development continues to use the Vite `/api` proxy.
+
+Set `CORS_ORIGINS` in Render to a comma-separated list of allowed frontend origins. It defaults to `https://geo-proof.vercel.app`. The backend handles JSON preflight requests and exposes `/api/solve-geometry` and `/api/verify-proof`; no Vercel API rewrite is needed.
+
 ## AI providers
 
 Gemini is the primary provider in Auto mode. A temporary Gemini failure may try the configured local Ollama model. Auto mode never falls back to NVIDIA or another potentially paid hosted provider. Gemini, NVIDIA Smart, and Ollama are available as explicit selections; provider and model are included in each AI result.

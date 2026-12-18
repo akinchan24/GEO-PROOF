@@ -142,6 +142,33 @@ async function startServer() {
     }, app);
   })() : undefined;
 
+  const allowedOrigins = new Set(
+    (process.env.CORS_ORIGINS || 'https://geo-proof.vercel.app')
+      .split(',')
+      .map((origin) => origin.trim())
+      .filter(Boolean),
+  );
+
+  app.use((req, res, next) => {
+    const origin = req.get('Origin');
+    if (!origin) {
+      if (req.method === 'OPTIONS') return res.sendStatus(204);
+      return next();
+    }
+
+    res.vary('Origin');
+    if (!allowedOrigins.has(origin)) {
+      if (req.method === 'OPTIONS') return res.sendStatus(403);
+      return next();
+    }
+
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    if (req.method === 'OPTIONS') return res.sendStatus(204);
+    return next();
+  });
+
   app.use(express.json({ limit: '25mb' }));
 
   // Shared Gemini instance

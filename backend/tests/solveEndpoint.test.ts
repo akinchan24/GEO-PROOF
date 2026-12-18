@@ -128,6 +128,7 @@ before(async () => {
       AI_PROVIDER_TIMEOUT_MS: '200',
       PORT: String(appPort),
       NODE_ENV: 'test',
+      CORS_ORIGINS: 'https://geo-proof.vercel.app',
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -172,6 +173,35 @@ const solve = async (payload: Record<string, unknown>) => {
 };
 
 describe('POST /api/solve-geometry', () => {
+  it('allows the deployed frontend origin to preflight JSON API requests', async () => {
+    const response = await fetch(`http://127.0.0.1:${appPort}/api/solve-geometry`, {
+      method: 'OPTIONS',
+      headers: {
+        Origin: 'https://geo-proof.vercel.app',
+        'Access-Control-Request-Method': 'POST',
+        'Access-Control-Request-Headers': 'content-type',
+      },
+    });
+
+    assert.equal(response.status, 204);
+    assert.equal(response.headers.get('access-control-allow-origin'), 'https://geo-proof.vercel.app');
+    assert.match(response.headers.get('access-control-allow-methods') || '', /POST/);
+    assert.match(response.headers.get('access-control-allow-headers') || '', /Content-Type/i);
+  });
+
+  it('rejects preflight requests from unconfigured origins', async () => {
+    const response = await fetch(`http://127.0.0.1:${appPort}/api/solve-geometry`, {
+      method: 'OPTIONS',
+      headers: {
+        Origin: 'https://untrusted.example',
+        'Access-Control-Request-Method': 'POST',
+      },
+    });
+
+    assert.equal(response.status, 403);
+    assert.equal(response.headers.get('access-control-allow-origin'), null);
+  });
+
   it('computes rectangle area and perimeter with worked steps without calling a model', async () => {
     const requestCount = providerRequests.length;
     const result = await solve({
